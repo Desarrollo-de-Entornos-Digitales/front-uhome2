@@ -4,15 +4,14 @@
   margin-bottom: 24px;
 }
 
-.addButton {
+.addButton,
+.editButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
   padding: 0 20px;
   border-radius: 12px;
-  background: #111827;
-  color: #ffffff;
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -20,12 +19,27 @@
     opacity 0.2s ease;
 }
 
-.addButton:hover {
+.addButton {
+  background: #111827;
+  color: #ffffff;
+}
+
+.editButton {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+}
+
+.addButton:hover,
+.editButton:hover,
+.deleteButton:hover {
   transform: translateY(-1px);
   opacity: 0.9;
 }
 
-.addButton:focus-visible {
+.addButton:focus-visible,
+.editButton:focus-visible,
+.deleteButton:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
@@ -51,4 +65,52 @@
 .empty h2,
 .empty p {
   margin: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(280px, 1fr)
+  );
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.propertyItem {
+  display: grid;
+  gap: 12px;
+}
+
+.propertyActions {
+  display: flex;
+  gap: 10px;
+}
+
+.editButton,
+.deleteButton {
+  flex: 1;
+}
+
+.deleteButton {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #fda29b;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #b42318;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+@media (max-width: 640px) {
+  .propertyActions {
+    flex-direction: column;
+  }
 }

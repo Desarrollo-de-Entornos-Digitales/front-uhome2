@@ -14,6 +14,7 @@ import {
   updateProperty,
   type Property,
 } from "@/services/properties";
+import { toast } from "@/store/notificationStore";
 
 import styles from "./edit-property.module.css";
 
@@ -102,10 +103,7 @@ export default function EditPropertyPage() {
           ) : null}
 
           {error ? (
-            <p
-              className={styles.error}
-              role="alert"
-            >
+            <p className={styles.error} role="alert">
               {error}
             </p>
           ) : null}
@@ -120,17 +118,28 @@ export default function EditPropertyPage() {
                 setSaving(true);
 
                 try {
-                  await updateProperty(
+                  const updated = await updateProperty(
                     property.id,
                     data,
                   );
 
+                  toast.success(
+                    "Property updated",
+                    `${updated.name} was updated successfully.`,
+                  );
+
                   router.push("/my-properties");
                 } catch (err) {
-                  setError(
+                  const message =
                     err instanceof Error
                       ? err.message
-                      : "We could not update the property.",
+                      : "We could not update the property.";
+
+                  setError(message);
+
+                  toast.error(
+                    "Could not update property",
+                    message,
                   );
                 } finally {
                   setSaving(false);

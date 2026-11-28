@@ -7,6 +7,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppShell } from "@/components/layout/AppShell";
 import { PropertyForm } from "@/components/properties/PropertyForm";
 import { createProperty } from "@/services/properties";
+import { toast } from "@/store/notificationStore";
 
 import styles from "./new-property.module.css";
 
@@ -27,10 +28,7 @@ export default function NewPropertyPage() {
       >
         <div className={styles.container}>
           {error ? (
-            <p
-              className={styles.error}
-              role="alert"
-            >
+            <p className={styles.error} role="alert">
               {error}
             </p>
           ) : null}
@@ -43,13 +41,25 @@ export default function NewPropertyPage() {
               setLoading(true);
 
               try {
-                await createProperty(data);
+                const property = await createProperty(data);
+
+                toast.success(
+                  "Property created",
+                  `${property.name} was created successfully.`,
+                );
+
                 router.push("/my-properties");
               } catch (err) {
-                setError(
+                const message =
                   err instanceof Error
                     ? err.message
-                    : "We could not create the property.",
+                    : "We could not create the property.";
+
+                setError(message);
+
+                toast.error(
+                  "Could not create property",
+                  message,
                 );
               } finally {
                 setLoading(false);

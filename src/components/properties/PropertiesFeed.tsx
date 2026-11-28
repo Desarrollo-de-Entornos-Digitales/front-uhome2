@@ -212,6 +212,25 @@ export function PropertiesFeed() {
     totalPages,
   );
 
+  useEffect(() => {
+    if (
+      propertiesQuery.status !== "success" ||
+      state.page === currentPage
+    ) {
+      return;
+    }
+
+    navigate({
+      ...state,
+      page: currentPage,
+    });
+  }, [
+    propertiesQuery.status,
+    state,
+    currentPage,
+    navigate,
+  ]);
+
   const firstIndex =
     (currentPage - 1) * FEED_PAGE_SIZE;
 
@@ -233,6 +252,7 @@ export function PropertiesFeed() {
 
   function handleClear() {
     setSearchInput("");
+
     navigate({
       ...EMPTY_FILTERS,
       page: 1,

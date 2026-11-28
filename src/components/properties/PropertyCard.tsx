@@ -20,9 +20,7 @@ export interface PropertyCardFavorite {
 
 export interface PropertyCardProps {
   property: PropertySummary;
-  /** Promedio de reseñas reales; se omite si no hay reseñas. */
   rating?: PropertyRating | null;
-  /** Sin este prop la tarjeta no muestra el botón de favoritos. */
   favorite?: PropertyCardFavorite;
 }
 
@@ -53,8 +51,9 @@ export function PropertyCard({ property, rating, favorite }: PropertyCardProps) 
               {typeName}
             </Badge>
           ) : null}
+
           <Badge tone={property.available ? "success" : "muted"} size="sm">
-            {property.available ? "Disponible" : "No disponible"}
+            {property.available ? "Available" : "Unavailable"}
           </Badge>
         </div>
 
@@ -86,6 +85,7 @@ export function PropertyCard({ property, rating, favorite }: PropertyCardProps) 
                 <Badge size="sm">{amenity.name}</Badge>
               </li>
             ))}
+
             {hiddenAmenities > 0 ? (
               <li>
                 <Badge size="sm" tone="price">
@@ -100,10 +100,11 @@ export function PropertyCard({ property, rating, favorite }: PropertyCardProps) 
       <CardFooter>
         <p className={styles.price}>
           {formatPrice(property.price)}
-          <span className={styles.period}> / mes</span>
+          <span className={styles.period}> / month</span>
         </p>
+
         <Badge tone="distance" size="sm" icon={<WalkIcon size={14} />}>
-          {formatDistance(property.distanceToCampus)} del campus
+          {formatDistance(property.distanceToCampus)} from campus
         </Badge>
       </CardFooter>
     </Card>

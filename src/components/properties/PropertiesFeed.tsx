@@ -47,10 +47,6 @@ interface FeedExtras {
   ratings: Map<number, PropertyRating> | null;
 }
 
-/**
- * Datos complementarios del feed. Si alguno falla, el feed sigue
- * funcionando sin esa información.
- */
 async function loadFeedExtras(): Promise<FeedExtras> {
   const [types, vibes, ratings] = await Promise.allSettled([
     getPropertyTypes(),
@@ -90,7 +86,11 @@ export function PropertiesFeed() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const state = useMemo(() => parseFeedParams(searchParams), [searchParams]);
+
+  const state = useMemo(
+    () => parseFeedParams(searchParams),
+    [searchParams],
+  );
 
   const [searchInput, setSearchInput] = useState(state.search);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -98,32 +98,46 @@ export function PropertiesFeed() {
   const navigate = useCallback(
     (next: FeedState) => {
       const query = buildFeedParams(next).toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, {
-        scroll: false,
-      });
+
+      router.replace(
+        query ? `${pathname}?${query}` : pathname,
+        {
+          scroll: false,
+        },
+      );
     },
     [router, pathname],
   );
 
   const updateFilters = useCallback(
-    (patch: Partial<FeedFilters>) => navigate({ ...state, ...patch, page: 1 }),
+    (patch: Partial<FeedFilters>) =>
+      navigate({
+        ...state,
+        ...patch,
+        page: 1,
+      }),
     [navigate, state],
   );
 
   useEffect(() => {
     const search = searchInput.trim();
 
-    if (search === state.search) return;
+    if (search === state.search) {
+      return;
+    }
 
     const timeout = window.setTimeout(
       () => updateFilters({ search }),
       SEARCH_DEBOUNCE_MS,
     );
 
-    return () => window.clearTimeout(timeout);
+    return () => {
+      window.clearTimeout(timeout);
+    };
   }, [searchInput, state.search, updateFilters]);
 
   const { maxPrice, maxDistance } = state;
+
   const propertiesQuery = useAsync(
     () =>
       getProperties({
@@ -132,59 +146,109 @@ export function PropertiesFeed() {
       }),
     `${maxPrice ?? ""}|${maxDistance ?? ""}`,
   );
-  const extrasQuery = useAsync(loadFeedExtras, "feed-extras");
+
+  const extrasQuery = useAsync(
+    loadFeedExtras,
+    "feed-extras",
+  );
+
   const favorites = useFavorites();
 
   const extras = extrasQuery.data ?? null;
-  const loadedProperties = propertiesQuery.data ?? propertiesQuery.latestData;
+  const loadedProperties =
+    propertiesQuery.data ?? propertiesQuery.latestData;
+
   const properties = useMemo(
     () => uniqueById(loadedProperties ?? []),
     [loadedProperties],
   );
 
   const typeOptions = useMemo(
-    () => extras?.types ?? typesFromProperties(properties),
+    () =>
+      extras?.types ??
+      typesFromProperties(properties),
     [extras, properties],
   );
 
   const vibes = extras?.vibes ?? null;
-  const lifestyleUnavailable = extrasQuery.status === "success" && !vibes;
+
+  const lifestyleUnavailable =
+    extrasQuery.status === "success" && !vibes;
+
   const waitingForLifestyle =
-    state.lifestyle !== null && extrasQuery.status === "loading";
+    state.lifestyle !== null &&
+    extrasQuery.status === "loading";
 
   const filtered = useMemo(
     () =>
       properties.filter(
         (property) =>
-          (state.type === null || property.propertyTypeId === state.type) &&
+          (state.type === null ||
+            property.propertyTypeId === state.type) &&
           matchesSearch(property, state.search) &&
           (state.lifestyle === null ||
             !vibes ||
-            matchesLifestyle(vibes.get(property.id), state.lifestyle)),
+            matchesLifestyle(
+              vibes.get(property.id),
+              state.lifestyle,
+            )),
       ),
-    [properties, state.type, state.search, state.lifestyle, vibes],
+    [
+      properties,
+      state.type,
+      state.search,
+      state.lifestyle,
+      vibes,
+    ],
   );
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / FEED_PAGE_SIZE));
-  const currentPage = Math.min(state.page, totalPages);
-  const firstIndex = (currentPage - 1) * FEED_PAGE_SIZE;
-  const pageItems = filtered.slice(firstIndex, firstIndex + FEED_PAGE_SIZE);
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filtered.length / FEED_PAGE_SIZE),
+  );
+
+  const currentPage = Math.min(
+    state.page,
+    totalPages,
+  );
+
+  const firstIndex =
+    (currentPage - 1) * FEED_PAGE_SIZE;
+
+  const pageItems = filtered.slice(
+    firstIndex,
+    firstIndex + FEED_PAGE_SIZE,
+  );
+
   const activeCount = countActiveFilters(state);
 
   const isLoading =
-    (propertiesQuery.status === "loading" && !loadedProperties) ||
+    (propertiesQuery.status === "loading" &&
+      !loadedProperties) ||
     waitingForLifestyle;
+
   const isRefreshing =
-    propertiesQuery.status === "loading" && Boolean(loadedProperties);
+    propertiesQuery.status === "loading" &&
+    Boolean(loadedProperties);
 
   function handleClear() {
     setSearchInput("");
-    navigate({ ...EMPTY_FILTERS, page: 1 });
+    navigate({
+      ...EMPTY_FILTERS,
+      page: 1,
+    });
   }
 
   function handlePageChange(page: number) {
-    navigate({ ...state, page });
-    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    navigate({
+      ...state,
+      page,
+    });
+
+    resultsRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   }
 
   let content;
@@ -194,23 +258,31 @@ export function PropertiesFeed() {
       <EmptyState
         tone="error"
         title="We couldn't load the properties"
-        description={propertiesQuery.error ?? undefined}
+        description={
+          propertiesQuery.error ?? undefined
+        }
         action={
-          <Button variant="accent" size="sm" onClick={propertiesQuery.retry}>
+          <Button
+            variant="accent"
+            size="sm"
+            onClick={propertiesQuery.retry}
+          >
             Try again
           </Button>
         }
       />
     );
   } else if (isLoading) {
-    content = <Spinner message="Loading properties..." />;
+    content = (
+      <Spinner message="Loading properties..." />
+    );
   } else if (filtered.length === 0) {
     content = (
       <EmptyState
         icon={<SearchIcon size={26} />}
         title={
           activeCount > 0
-            ? "No encontramos coincidencias"
+            ? "No matches found"
             : "There are no published properties yet"
         }
         description={
@@ -220,8 +292,12 @@ export function PropertiesFeed() {
         }
         action={
           activeCount > 0 ? (
-            <Button variant="accent" size="sm" onClick={handleClear}>
-              Limpiar filtros
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={handleClear}
+            >
+              Clear filters
             </Button>
           ) : undefined
         }
@@ -237,14 +313,21 @@ export function PropertiesFeed() {
               ? "property found"
               : "properties found"}
           </p>
+
           <p className={styles.range}>
-            Mostrando {firstIndex + 1}–{firstIndex + pageItems.length} de{" "}
+            Showing {firstIndex + 1}–
+            {firstIndex + pageItems.length} of{" "}
             {filtered.length}
-            {isRefreshing ? " · Actualizando…" : ""}
+            {isRefreshing ? " · Updating..." : ""}
           </p>
         </div>
 
-        <div className={cx(isRefreshing && styles.refreshing)}>
+        <div
+          className={cx(
+            isRefreshing &&
+              styles.refreshing,
+          )}
+        >
           <PropertyGrid
             properties={pageItems}
             ratings={extras?.ratings}
@@ -270,26 +353,35 @@ export function PropertiesFeed() {
         onSearchChange={setSearchInput}
         filters={state}
         typeOptions={typeOptions}
-        lifestyleAvailable={extrasQuery.status === "success" && Boolean(vibes)}
+        lifestyleAvailable={
+          extrasQuery.status === "success" &&
+          Boolean(vibes)
+        }
         onFiltersChange={updateFilters}
         onClear={handleClear}
         activeCount={activeCount}
       />
 
       <div className={styles.notices}>
-        {lifestyleUnavailable && state.lifestyle !== null ? (
+        {lifestyleUnavailable &&
+        state.lifestyle !== null ? (
           <Alert
             type="info"
             message="The vibe analysis could not be loaded, so the lifestyle filter is not being applied."
           />
         ) : null}
-        <FavoritesNotice favorites={favorites} />
+
+        <FavoritesNotice
+          favorites={favorites}
+        />
       </div>
 
       <div
         ref={resultsRef}
         className={styles.results}
-        aria-busy={isLoading || isRefreshing}
+        aria-busy={
+          isLoading || isRefreshing
+        }
       >
         {content}
       </div>

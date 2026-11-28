@@ -113,11 +113,18 @@ export function PropertyForm({
     > = {};
 
     if (!values.name.trim()) {
-      nextErrors.name = "Name is required.";
+      nextErrors.name = "Property name is required.";
+    } else if (values.name.trim().length < 3) {
+      nextErrors.name =
+        "Property name must be at least 3 characters.";
     }
 
     if (!values.description.trim()) {
-      nextErrors.description = "Description is required.";
+      nextErrors.description =
+        "Description is required.";
+    } else if (values.description.trim().length < 10) {
+      nextErrors.description =
+        "Description must be at least 10 characters.";
     }
 
     if (!values.address.trim()) {
@@ -125,37 +132,56 @@ export function PropertyForm({
     }
 
     if (!values.propertyTypeId) {
-      nextErrors.propertyTypeId = "Property type is required.";
+      nextErrors.propertyTypeId =
+        "Property type is required.";
     }
 
-    if (!values.price || Number(values.price) <= 0) {
-      nextErrors.price = "Enter a valid price.";
+    const price = Number(values.price);
+
+    if (
+      !values.price ||
+      Number.isNaN(price) ||
+      price <= 0
+    ) {
+      nextErrors.price =
+        "Enter a valid price greater than 0.";
     }
+
+    const distance = Number(values.distanceToCampus);
 
     if (
       !values.distanceToCampus ||
-      Number(values.distanceToCampus) < 0
+      Number.isNaN(distance) ||
+      distance < 0
     ) {
       nextErrors.distanceToCampus =
         "Enter a valid distance.";
     }
 
-    if (
-      values.latitude &&
-      (Number(values.latitude) < -90 ||
-        Number(values.latitude) > 90)
-    ) {
-      nextErrors.latitude =
-        "Latitude must be between -90 and 90.";
+    if (values.latitude) {
+      const latitude = Number(values.latitude);
+
+      if (
+        Number.isNaN(latitude) ||
+        latitude < -90 ||
+        latitude > 90
+      ) {
+        nextErrors.latitude =
+          "Latitude must be between -90 and 90.";
+      }
     }
 
-    if (
-      values.longitude &&
-      (Number(values.longitude) < -180 ||
-        Number(values.longitude) > 180)
-    ) {
-      nextErrors.longitude =
-        "Longitude must be between -180 and 180.";
+    if (values.longitude) {
+      const longitude = Number(values.longitude);
+
+      if (
+        Number.isNaN(longitude) ||
+        longitude < -180 ||
+        longitude > 180
+      ) {
+        nextErrors.longitude =
+          "Longitude must be between -180 and 180.";
+      }
     }
 
     setErrors(nextErrors);

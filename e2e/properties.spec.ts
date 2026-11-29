@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-async function loginAsLandlord(page: Parameters<typeof test>[0]["page"]) {
+async function loginAsLandlord(page: Page) {
   await page.goto("/login");
 
   await page

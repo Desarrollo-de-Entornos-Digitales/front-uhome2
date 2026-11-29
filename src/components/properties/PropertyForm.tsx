@@ -63,6 +63,7 @@ export function PropertyForm({
   });
 
   const [propertyTypes, setPropertyTypes] = useState<PropertyType[]>([]);
+  const [propertyTypesLoading, setPropertyTypesLoading] = useState(true);
   const [errors, setErrors] = useState<
     Partial<Record<keyof PropertyFormValues, string>>
   >({});
@@ -72,6 +73,9 @@ export function PropertyForm({
     let active = true;
 
     async function loadTypes() {
+      setPropertyTypesLoading(true);
+      setTypeError("");
+
       try {
         const data = await getPropertyTypes();
 
@@ -81,6 +85,10 @@ export function PropertyForm({
       } catch {
         if (active) {
           setTypeError("Could not load property types.");
+        }
+      } finally {
+        if (active) {
+          setPropertyTypesLoading(false);
         }
       }
     }
@@ -263,8 +271,13 @@ export function PropertyForm({
             }
             className={styles.select}
             aria-invalid={Boolean(errors.propertyTypeId)}
+            disabled={propertyTypesLoading || Boolean(typeError)}
           >
-            <option value="">Select a type</option>
+            <option value="">
+              {propertyTypesLoading
+                ? "Loading property types..."
+                : "Select a type"}
+            </option>
 
             {propertyTypes.map((type) => (
               <option
@@ -283,7 +296,7 @@ export function PropertyForm({
           ) : null}
 
           {typeError ? (
-            <p className={styles.error}>
+            <p className={styles.error} role="alert">
               {typeError}
             </p>
           ) : null}

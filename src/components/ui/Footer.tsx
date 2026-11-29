@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+
 import styles from "./Footer.module.css";
 
 export interface FooterLink {
@@ -42,8 +43,13 @@ export function Footer({
             alt="UHome"
             width={220}
             height={76}
+            style={{
+              width: "220px",
+              height: "76px",
+            }}
             unoptimized
           />
+
           <p className={styles.tagline}>{tagline}</p>
         </div>
 
@@ -53,16 +59,24 @@ export function Footer({
             className={styles.column}
             aria-label={column.title}
           >
-            <h2 className={styles.columnTitle}>{column.title}</h2>
+            <h2 className={styles.columnTitle}>
+              {column.title}
+            </h2>
+
             <ul className={styles.list}>
               {column.links.map((link) => (
                 <li key={link.label}>
                   {link.href ? (
-                    <Link href={link.href} className={styles.link}>
+                    <Link
+                      href={link.href}
+                      className={styles.link}
+                    >
                       {link.label}
                     </Link>
                   ) : (
-                    <span className={styles.muted}>{link.label}</span>
+                    <span className={styles.muted}>
+                      {link.label}
+                    </span>
                   )}
                 </li>
               ))}
@@ -71,20 +85,34 @@ export function Footer({
         ))}
 
         <div className={styles.column}>
-          <h2 className={styles.columnTitle}>{contactTitle}</h2>
+          <h2 className={styles.columnTitle}>
+            {contactTitle}
+          </h2>
+
           <ul className={styles.list}>
             <li>
-              <a href={`mailto:${contact.email}`} className={styles.link}>
+              <a
+                href={`mailto:${contact.email}`}
+                className={styles.link}
+              >
                 {contact.email}
               </a>
             </li>
-            <li className={styles.muted}>{contact.phone}</li>
-            <li className={styles.muted}>{contact.address}</li>
+
+            <li className={styles.muted}>
+              {contact.phone}
+            </li>
+
+            <li className={styles.muted}>
+              {contact.address}
+            </li>
           </ul>
         </div>
       </div>
 
-      <p className={styles.copyright}>{copyright}</p>
+      <p className={styles.copyright}>
+        {copyright}
+      </p>
     </footer>
   );
 }

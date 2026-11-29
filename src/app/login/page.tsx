@@ -88,7 +88,10 @@ export default function LoginPage() {
             alt="UHome"
             width={180}
             height={70}
-            className={styles.logo}
+            style={{
+              width: "180px",
+              height: "70px",
+            }}
             priority
           />
 

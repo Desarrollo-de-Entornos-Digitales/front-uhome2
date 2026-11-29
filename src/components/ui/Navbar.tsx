@@ -37,12 +37,19 @@ export function Navbar({
             alt="UHome"
             width={104}
             height={36}
+            style={{
+              width: "104px",
+              height: "36px",
+            }}
             priority
             unoptimized
           />
         </Link>
 
-        <nav className={styles.nav} aria-label="Principal">
+        <nav
+          className={styles.nav}
+          aria-label="Principal"
+        >
           {links.map((link) => {
             const isActive = link.href === activeHref;
 
@@ -50,8 +57,13 @@ export function Navbar({
               <Link
                 key={link.href}
                 href={link.href}
-                className={cx(styles.link, isActive && styles.active)}
-                aria-current={isActive ? "page" : undefined}
+                className={cx(
+                  styles.link,
+                  isActive && styles.active,
+                )}
+                aria-current={
+                  isActive ? "page" : undefined
+                }
               >
                 {link.label}
               </Link>
@@ -59,7 +71,11 @@ export function Navbar({
           })}
         </nav>
 
-        {account ? <div className={styles.account}>{account}</div> : null}
+        {account ? (
+          <div className={styles.account}>
+            {account}
+          </div>
+        ) : null}
       </div>
     </header>
   );
@@ -70,9 +86,16 @@ export interface AccountLinkProps {
   label: string;
 }
 
-export function AccountLink({ href, label }: AccountLinkProps) {
+export function AccountLink({
+  href,
+  label,
+}: AccountLinkProps) {
   return (
-    <Link href={href} className={styles.accountLink} aria-label={label}>
+    <Link
+      href={href}
+      className={styles.accountLink}
+      aria-label={label}
+    >
       <svg
         viewBox="0 0 24 24"
         width="36"

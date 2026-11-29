@@ -1,30 +1,34 @@
 import { expect, test } from "@playwright/test";
 
+async function loginAsLandlord(page: Parameters<typeof test>[0]["page"]) {
+  await page.goto("/login");
+
+  await page
+    .locator('input[name="email"]')
+    .fill("carlos.mendoza@uhome.com");
+
+  await page
+    .locator('input[name="password"]')
+    .fill("Uhome1234");
+
+  await page
+    .getByRole("button", {
+      name: "Log in",
+    })
+    .click();
+
+  await expect(page).toHaveURL(/\/my-properties/, {
+    timeout: 15_000,
+  });
+}
+
 test.describe("Landlord property flow", () => {
   test("landlord can create, edit and delete a property", async ({ page }) => {
     const timestamp = Date.now();
     const propertyName = `E2E Property ${timestamp}`;
     const updatedPropertyName = `E2E Updated Property ${timestamp}`;
 
-    await page.goto("/login");
-
-    await page
-      .locator('input[name="email"]')
-      .fill("carlos.mendoza@uhome.com");
-
-    await page
-      .locator('input[name="password"]')
-      .fill("Uhome1234");
-
-    await page
-      .getByRole("button", {
-        name: "Log in",
-      })
-      .click();
-
-    await expect(page).toHaveURL(/\/my-properties/, {
-      timeout: 15_000,
-    });
+    await loginAsLandlord(page);
 
     await page.goto("/properties/new");
 
@@ -174,5 +178,43 @@ test.describe("Landlord property flow", () => {
     ).not.toBeVisible({
       timeout: 15_000,
     });
+  });
+
+  test("property form blocks invalid submissions", async ({ page }) => {
+    await loginAsLandlord(page);
+
+    await page.goto("/properties/new");
+
+    await page
+      .getByRole("button", {
+        name: "Create property",
+      })
+      .click();
+
+    await expect(page).toHaveURL(/\/properties\/new$/);
+
+    await expect(
+      page.getByText("Property name is required."),
+    ).toBeVisible();
+
+    await expect(
+      page.getByText("Description is required."),
+    ).toBeVisible();
+
+    await expect(
+      page.getByText("Address is required."),
+    ).toBeVisible();
+
+    await expect(
+      page.getByText("Property type is required."),
+    ).toBeVisible();
+
+    await expect(
+      page.getByText("Enter a valid price greater than 0."),
+    ).toBeVisible();
+
+    await expect(
+      page.getByText("Enter a valid distance."),
+    ).toBeVisible();
   });
 });

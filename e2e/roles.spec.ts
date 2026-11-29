@@ -40,4 +40,12 @@ test.describe("Role protection", () => {
       timeout: 15_000,
     });
   });
+
+  test("unauthenticated user is redirected to login", async ({ page }) => {
+    await page.goto("/my-properties");
+
+    await expect(page).toHaveURL(/\/login$/, {
+      timeout: 15_000,
+    });
+  });
 });

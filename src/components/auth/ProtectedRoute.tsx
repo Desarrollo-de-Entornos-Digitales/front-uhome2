@@ -22,6 +22,11 @@ export function ProtectedRoute({
   const token = useSessionStore((state) => state.token);
   const user = useSessionStore((state) => state.user);
 
+  const hasAllowedRole =
+    !allowedRoles ||
+    allowedRoles.length === 0 ||
+    (user?.role ? allowedRoles.includes(user.role) : false);
+
   useEffect(() => {
     hydrate();
   }, [hydrate]);
@@ -36,16 +41,12 @@ export function ProtectedRoute({
       return;
     }
 
-    if (
-      allowedRoles &&
-      allowedRoles.length > 0 &&
-      (!user.role || !allowedRoles.includes(user.role))
-    ) {
+    if (!hasAllowedRole) {
       router.replace("/properties");
     }
-  }, [hydrated, token, user, allowedRoles, router]);
+  }, [hydrated, token, user, hasAllowedRole, router]);
 
-  if (!hydrated || !token || !user) {
+  if (!hydrated) {
     return (
       <div
         style={{
@@ -60,11 +61,7 @@ export function ProtectedRoute({
     );
   }
 
-  if (
-    allowedRoles &&
-    allowedRoles.length > 0 &&
-    (!user.role || !allowedRoles.includes(user.role))
-  ) {
+  if (!token || !user || !hasAllowedRole) {
     return null;
   }
 

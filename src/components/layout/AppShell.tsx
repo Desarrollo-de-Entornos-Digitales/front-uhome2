@@ -31,11 +31,27 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const hydrate = useSessionStore((state) => state.hydrate);
+  const hydrated = useSessionStore((state) => state.hydrated);
   const user = useSessionStore((state) => state.user);
 
   useEffect(() => {
     hydrate();
   }, [hydrate]);
+
+  if (!hydrated) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "grid",
+          placeItems: "center",
+          fontFamily: "var(--font-sans)",
+        }}
+      >
+        Loading...
+      </div>
+    );
+  }
 
   const links =
     user?.role === "landlord"

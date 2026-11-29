@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Landlord property flow", () => {
-  test("landlord can create a property", async ({ page }) => {
+  test("landlord can create, edit and delete a property", async ({ page }) => {
     const timestamp = Date.now();
     const propertyName = `E2E Property ${timestamp}`;
+    const updatedPropertyName = `E2E Updated Property ${timestamp}`;
 
     await page.goto("/login");
 
@@ -65,8 +66,7 @@ test.describe("Landlord property flow", () => {
       .locator("#contractConditions")
       .fill("Minimum stay of six months.");
 
-    const propertyType =
-      page.locator("#propertyTypeId");
+    const propertyType = page.locator("#propertyTypeId");
 
     await expect(propertyType).toBeEnabled({
       timeout: 15_000,
@@ -74,9 +74,7 @@ test.describe("Landlord property flow", () => {
 
     await expect
       .poll(async () => {
-        return propertyType
-          .locator("option")
-          .count();
+        return propertyType.locator("option").count();
       })
       .toBeGreaterThan(1);
 
@@ -94,11 +92,86 @@ test.describe("Landlord property flow", () => {
       timeout: 15_000,
     });
 
+    const createdProperty = page.getByText(
+      propertyName,
+      {
+        exact: true,
+      },
+    );
+
+    await expect(createdProperty).toBeVisible({
+      timeout: 15_000,
+    });
+
+    const propertyItem = createdProperty.locator(
+      "xpath=ancestor::li",
+    );
+
+    await propertyItem
+      .getByRole("link", {
+        name: "Edit",
+      })
+      .click();
+
+    await expect(page).toHaveURL(
+      /\/properties\/\d+\/edit/,
+      {
+        timeout: 15_000,
+      },
+    );
+
+    const nameInput = page.locator(
+      'input[name="name"]',
+    );
+
+    await nameInput.fill(updatedPropertyName);
+
+    await page
+      .getByRole("button", {
+        name: "Save changes",
+      })
+      .click();
+
+    await expect(page).toHaveURL(/\/my-properties/, {
+      timeout: 15_000,
+    });
+
+    const updatedProperty = page.getByText(
+      updatedPropertyName,
+      {
+        exact: true,
+      },
+    );
+
+    await expect(updatedProperty).toBeVisible({
+      timeout: 15_000,
+    });
+
+    const updatedPropertyItem = updatedProperty.locator(
+      "xpath=ancestor::li",
+    );
+
+    await updatedPropertyItem
+      .getByRole("button", {
+        name: "Delete",
+      })
+      .click();
+
     await expect(
-      page.getByText(propertyName, {
+      page.getByRole("alertdialog"),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", {
+        name: "Delete property",
+      })
+      .click();
+
+    await expect(
+      page.getByText(updatedPropertyName, {
         exact: true,
       }),
-    ).toBeVisible({
+    ).not.toBeVisible({
       timeout: 15_000,
     });
   });

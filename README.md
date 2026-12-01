@@ -1,3 +1,7 @@
+https://linamacaicedo.atlassian.net/jira/software/projects/UH/boards/34/backlog?atlOrigin=eyJpIjoiYTdmZWRhN2Y4NDcxNGVjYWJkZTA4MjdhMGEzMzZhNGEiLCJwIjoiaiJ9
+https://www.figma.com/design/J5klbFvMOpNHp825gWUcwA
+Frontend desplegado (Vercel): https://front-uhome2.vercel.app/
+Backend desplegado (Render): https://backuhome.onrender.com
 # UHome - Frontend
 
 Plataforma web para consultar propiedades y encontrar opciones de alojamiento cerca del campus universitario.
